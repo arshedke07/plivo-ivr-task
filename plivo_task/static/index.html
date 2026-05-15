@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InspireWorks IVR — Demo Trigger</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #0f0f13;
+            color: #e8e8f0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            background: #1a1a24;
+            border: 1px solid #2e2e42;
+            border-radius: 16px;
+            padding: 40px 48px;
+            width: 420px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
+        }
+
+        .logo {
+            font-size: 13px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #7c6eff;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #6e6e8a;
+            margin-bottom: 32px;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #a0a0c0;
+            margin-bottom: 8px;
+        }
+
+        input[type="tel"] {
+            width: 100%;
+            background: #0f0f18;
+            border: 1px solid #2e2e42;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 16px;
+            color: #e8e8f0;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="tel"]:focus {
+            border-color: #7c6eff;
+        }
+
+        input[type="tel"]::placeholder {
+            color: #3e3e5a;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #4e4e6a;
+            margin-top: 6px;
+            margin-bottom: 28px;
+        }
+
+        button {
+            width: 100%;
+            background: #7c6eff;
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background: #6a5aee;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            background: #3a3a55;
+            color: #6e6e8a;
+            cursor: not-allowed;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.5;
+            display: none;
+        }
+
+        .status.success {
+            background: #0d2b1f;
+            border: 1px solid #1a5c3a;
+            color: #4ade80;
+            display: block;
+        }
+
+        .status.error {
+            background: #2b0d10;
+            border: 1px solid #5c1a1f;
+            color: #f87171;
+            display: block;
+        }
+
+        .status.loading {
+            background: #1a1a2e;
+            border: 1px solid #2e2e4a;
+            color: #a0a0c0;
+            display: block;
+        }
+
+        .uuid {
+            font-family: monospace;
+            font-size: 11px;
+            color: #6e6e9a;
+            margin-top: 6px;
+            word-break: break-all;
+        }
+
+        .flow {
+            margin-top: 32px;
+            border-top: 1px solid #2e2e42;
+            padding-top: 24px;
+        }
+
+        .flow-title {
+            font-size: 12px;
+            color: #4e4e6a;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 12px;
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: #6e6e8a;
+        }
+
+        .step-num {
+            background: #2e2e42;
+            color: #7c6eff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <div class="logo">InspireWorks</div>
+        <h1>IVR Demo Trigger</h1>
+        <p class="subtitle">Enter a phone number to initiate the demo outbound call with OTP authentication and
+            multi-level IVR.</p>
+
+        <label for="phone">Destination number</label>
+        <input type="tel" id="phone" placeholder="+14155552671" />
+        <p class="hint">E.164 format — include country code, e.g. +91 for India</p>
+
+        <button id="callBtn" onclick="initiateCall()">📞 &nbsp;Start Call</button>
+
+        <div id="status" class="status"></div>
+
+        <div class="flow">
+            <div class="flow-title">Call Flow</div>
+            <div class="step"><span class="step-num">1</span><span>Caller answers → prompted for 4-digit OTP (DDMM
+                    birthdate)</span></div>
+            <div class="step"><span class="step-num">2</span><span>Wrong OTP → re-prompted until correct</span></div>
+            <div class="step"><span class="step-num">3</span><span>Language menu — Press 1 English, 2 Spanish</span>
+            </div>
+            <div class="step"><span class="step-num">4</span><span>Action menu — Press 1 Audio message, 2 Live
+                    associate</span></div>
+        </div>
+    </div>
+
+    <script>
+        async function initiateCall() {
+            const phone = document.getElementById('phone').value.trim();
+            const btn = document.getElementById('callBtn');
+            const status = document.getElementById('status');
+
+            if (!phone) {
+                showStatus('error', 'Please enter a phone number.');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Calling…';
+            showStatus('loading', 'Initiating call via Plivo…');
+
+            try {
+                const res = await fetch('/outbound-call', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ to: phone }),
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    showStatus('success',
+                        `✅ Call initiated to <strong>${phone}</strong>` +
+                        `<div class="uuid">UUID: ${data.request_uuid}</div>`
+                    );
+                } else {
+                    showStatus('error', `❌ ${data.error || 'Unknown error'}`);
+                }
+            } catch (err) {
+                showStatus('error', `❌ Network error: ${err.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '📞  Start Call';
+            }
+        }
+
+        function showStatus(type, html) {
+            const el = document.getElementById('status');
+            el.className = `status ${type}`;
+            el.innerHTML = html;
+        }
+
+        // Allow Enter key to trigger call
+        document.getElementById('phone').addEventListener('keydown', e => {
+            if (e.key === 'Enter') initiateCall();
+        });
+    </script>
+</body>
+
+</html>
